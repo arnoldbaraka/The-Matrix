@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>The MATRIX — Microfinance (Kenya & Tanzania)</title>
+  <meta name="description" content="The MATRIX — a futuristic microfinance platform for Kenya & Tanzania. Loans, SACCO, investments, savings, shares, funding & more." />
+
+  <!-- Tailwind CDN for rapid styling (ok for GitHub Pages demo) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for portfolio charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* extra custom styles */
+    :root{
+      --accent: linear-gradient(90deg,#6ee7b7,#60a5fa 40%,#a78bfa);
+      --glass: rgba(255,255,255,0.06);
+    }
+    body{background:radial-gradient(1200px 600px at 10% 10%, rgba(99,102,241,0.06), transparent), radial-gradient(800px 400px at 90% 90%, rgba(96,165,250,0.04), transparent), #0b1020; color:#e6eef8}
+    .glass{background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01)); backdrop-filter: blur(6px); border:1px solid rgba(255,255,255,0.04)}
+    .neon-text{background: -webkit-linear-gradient(#7c3aed,#60a5fa); -webkit-background-clip:text; -webkit-text-fill-color:transparent}
+    .btn-accent{background: linear-gradient(90deg,#34d399,#3b82f6); color:white}
+    .faint{color: #b9c6d9}
+    .chip{background: rgba(255,255,255,0.03); padding:6px 10px; border-radius:999px; font-weight:600}
+    .card{border-radius:14px; padding:18px}
+  </style>
+</head>
+<body class="min-h-screen font-sans">
+  <header class="max-w-6xl mx-auto p-6 flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-600 to-green-400 flex items-center justify-center shadow-lg">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L20 7v10l-8 5-8-5V7z" fill="white" opacity="0.95"/></svg>
+      </div>
+      <div>
+        <h1 class="text-xl font-semibold neon-text">The MATRIX</h1>
+        <p class="text-xs faint">Microfinance • SACCO • Loans • Investments — Kenya & Tanzania</p>
+      </div>
+    </div>
+    <nav class="hidden md:flex items-center gap-4">
+      <a href="#features" class="faint hover:text-white">Features</a>
+      <a href="#loans" class="faint hover:text-white">Loans</a>
+      <a href="#invest" class="faint hover:text-white">Invest</a>
+      <a href="#register" class="btn-accent px-4 py-2 rounded shadow">Register</a>
+    </nav>
+    <div class="md:hidden">
+      <button id="mobileOpen" class="chip">Menu</button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6">
+    <!-- Hero -->
+    <section class="glass card flex flex-col md:flex-row gap-8 items-center p-10 mb-8">
+      <div class="flex-1">
+        <h2 class="text-4xl font-bold leading-tight">Welcome to <span class="neon-text">The MATRIX</span></h2>
+        <p class="mt-4 faint">A unified microfinance platform built for Kenya and Tanzania — SACCOs, instant micro-loans, fixed-income investments, share portfolios, dividends, and automated fundings. Built for growth, security & compliance.</p>
+
+        <div class="mt-6 flex gap-3">
+          <button id="openRegister" class="btn-accent px-5 py-3 rounded-md shadow">Create account — it’s free</button>
+          <button id="demoLoan" class="border border-white/10 px-5 py-3 rounded-md faint">Try loan simulator</button>
+        </div>
+
+        <div class="mt-6 grid grid-cols-2 gap-3">
+          <div class="chip">Kenya (KES)</div>
+          <div class="chip">Tanzania (TZS)</div>
+        </div>
+
+        <div class="mt-6 bg-black/20 p-4 rounded">
+          <strong class="text-sm faint">Platinum Member — Arnold Baraka</strong>
+          <div class="mt-2 flex items-center gap-4">
+            <div class="rounded-full bg-white/6 w-12 h-12 flex items-center justify-center">AB</div>
+            <div>
+              <div class="font-semibold">Arnold Baraka</div>
+              <div class="text-sm faint">Funded: KES 10,000,000 • Dividends from portfolio • SACCO member</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1">
+        <!-- Interactive widgets -->
+        <div class="card glass">
+          <h3 class="font-semibold">Loan quick-scan</h3>
+          <p class="text-sm faint">Estimate monthly repayment instantly</p>
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <input id="loanAmount" type="number" placeholder="Amount (KES)" class="p-3 rounded bg-transparent border border-white/6" value="50000"/>
+            <select id="loanTerm" class="p-3 rounded bg-transparent border border-white/6">
+              <option value="6">6 months</option>
+              <option value="12" selected>12 months</option>
+              <option value="24">24 months</option>
+              <option value="36">36 months</option>
+            </select>
+          </div>
+          <div class="mt-4">
+            <label class="text-sm faint">Rate (annual)</label>
+            <input id="loanRate" type="range" min="6" max="30" value="14" class="w-full" />
+            <div class="flex justify-between text-xs faint"><span id="rateVal">14%</span><span id="monthlyRep">Monthly: KES 4,476</span></div>
+          </div>
+        </div>
+
+        <div class="mt-6 card glass">
+          <h3 class="font-semibold">Arnold’s Portfolio (sample)</h3>
+          <canvas id="portfolioChart" height="180"></canvas>
+          <div class="mt-3 faint text-sm">Value: KES 10,000,000 • Allocation: Loans 40% • Shares 30% • Fixed income 30%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="grid md:grid-cols-3 gap-6 mb-8">
+      <div class="glass card">
+        <h4 class="font-semibold">SACCO & Group Savings</h4>
+        <p class="faint text-sm mt-2">Flexible group-based savings with transparent dividend distribution and automated contributions.</p>
+      </div>
+      <div class="glass card">
+        <h4 class="font-semibold">Micro-Loans</h4>
+        <p class="faint text-sm mt-2">Fast underwriting, KYC-lite for small loans, digital signatures and instant disbursement to M-Pesa, KCB, Airtel Money.</p>
+      </div>
+      <div class="glass card">
+        <h4 class="font-semibold">Invest & Shares</h4>
+        <p class="faint text-sm mt-2">Fractional shares within the platform, dividends paid into wallet, reinvest or withdraw to bank/mobile money.</p>
+      </div>
+    </section>
+
+    <!-- Loans details -->
+    <section id="loans" class="glass card p-6 mb-8">
+      <h3 class="font-semibold">Loan products</h3>
+      <div class="mt-4 grid md:grid-cols-3 gap-4">
+        <div class="p-4 bg-black/10 rounded">
+          <h5 class="font-medium">Quick Cash</h5>
+          <p class="faint text-sm">Short term up to KES 100,000 • Disbursed in minutes • Mobile money payout</p>
+        </div>
+        <div class="p-4 bg-black/10 rounded">
+          <h5 class="font-medium">SACCO Backed Loan</h5>
+          <p class="faint text-sm">Higher limit for SACCO members, favorable rates and group guarantees.</p>
+        </div>
+        <div class="p-4 bg-black/10 rounded">
+          <h5 class="font-medium">Business Growth Loan</h5>
+          <p class="faint text-sm">For SMEs with revenue verification; up to KES 2,000,000 (TZS equivalent available).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Investment / Portfolio -->
+    <section id="invest" class="glass card p-6 mb-8">
+      <h3 class="font-semibold">Investments & Dividends</h3>
+      <p class="faint text-sm mt-2">Create portfolios, auto-reinvest dividends, or withdraw to mobile money/bank. KYC and compliance dashboards included in future backend.</p>
+
+      <div class="mt-6 grid md:grid-cols-2 gap-6">
+        <div class="p-4 bg-black/10 rounded">
+          <h5 class="font-medium">Fixed Income Pools</h5>
+          <p class="faint text-sm mt-2">Monthly payouts with tiered risk tranches.</p>
+        </div>
+        <div class="p-4 bg-black/10 rounded">
+          <h5 class="font-medium">Shares & Equity</h5>
+          <p class="faint text-sm mt-2">Invest in projects under the Matrix umbrella and receive quarterly dividends.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Register -->
+    <section id="register" class="glass card p-6 mb-12">
+      <h3 class="font-semibold">Register</h3>
+      <p class="faint text-sm mt-1">Join for early access. Mobile app launching after 100K registrations.</p>
+
+      <form id="registerForm" class="mt-4 grid md:grid-cols-2 gap-4">
+        <input required name="name" id="name" placeholder="Full name" class="p-3 rounded bg-transparent border border-white/6" />
+        <input required name="email" id="email" type="email" placeholder="Email address" class="p-3 rounded bg-transparent border border-white/6" />
+        <input required name="phone" id="phone" placeholder="Phone (e.g. +2547...)" class="p-3 rounded bg-transparent border border-white/6" />
+        <select id="country" class="p-3 rounded bg-transparent border border-white/6">
+          <option value="kenya">Kenya</option>
+          <option value="tanzania">Tanzania</option>
+        </select>
+        <div class="md:col-span-2 flex gap-3">
+          <button type="submit" class="btn-accent px-4 py-3 rounded w-full">Create account</button>
+          <button id="saveDemo" type="button" class="border border-white/10 px-4 py-3 rounded faint w-full">Save demo user</button>
+        </div>
+      </form>
+
+      <div class="mt-4">
+        <h4 class="font-semibold">Recent sign-ups</h4>
+        <div id="recent" class="mt-3 grid gap-2"></div>
+      </div>
+    </section>
+
+    <footer class="text-center faint py-8">© The MATRIX — Built by Arnold Baraka • Demo site only • For production you need a backend, payment integrations & compliance checks.</footer>
+  </main>
+
+  <script>
+    // ----- Loan calculator -----
+    function monthlyPayment(amount, months, annualRate){
+      const r = annualRate/100/12;
+      if(r===0) return amount/months;
+      return (amount * r) / (1 - Math.pow(1+r, -months));
+    }
+
+    const loanAmount = document.getElementById('loanAmount');
+    const loanTerm = document.getElementById('loanTerm');
+    const loanRate = document.getElementById('loanRate');
+    const rateVal = document.getElementById('rateVal');
+    const monthlyRep = document.getElementById('monthlyRep');
+
+    function updateLoan(){
+      const a = Number(loanAmount.value || 0);
+      const m = Number(loanTerm.value || 12);
+      const r = Number(loanRate.value || 14);
+      rateVal.textContent = r + '%';
+      const pay = monthlyPayment(a, m, r);
+      monthlyRep.textContent = 'Monthly: KES ' + Math.round(pay).toLocaleString();
+    }
+    loanAmount.addEventListener('input', updateLoan);
+    loanTerm.addEventListener('change', updateLoan);
+    loanRate.addEventListener('input', updateLoan);
+    updateLoan();
+
+    // ----- Portfolio chart (sample data for Arnold) -----
+    const ctx = document.getElementById('portfolioChart');
+    const portfolio = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Loans','Shares','Fixed Income'],
+        datasets: [{data:[40,30,30], hoverOffset:6}]
+      },
+      options:{plugins:{legend:{labels:{color:'#cbd5e1'}}}}
+    });
+
+    // ----- Simple registration using localStorage (demo only) -----
+    const registerForm = document.getElementById('registerForm');
+    const recent = document.getElementById('recent');
+
+    function loadRecent(){
+      const u = JSON.parse(localStorage.getItem('matrix_users')||'[]');
+      recent.innerHTML = '';
+      u.slice().reverse().slice(0,6).forEach(s => {
+        const el = document.createElement('div');
+        el.className = 'p-3 bg-black/10 rounded flex items-center justify-between';
+        el.innerHTML = `<div><div class="font-medium">${s.name}</div><div class="text-xs faint">${s.phone} • ${s.country}</div></div><div class="text-sm faint">${new Date(s.ts).toLocaleString()}</div>`;
+        recent.appendChild(el);
+      });
+    }
+
+    registerForm.addEventListener('submit', e =>{
+      e.preventDefault();
+      const user = {
+        name: document.getElementById('name').value || 'Anon',
+        email: document.getElementById('email').value || '',
+        phone: document.getElementById('phone').value || '',
+        country: document.getElementById('country').value || 'kenya',
+        ts: Date.now()
+      };
+      const arr = JSON.parse(localStorage.getItem('matrix_users')||'[]');
+      arr.push(user);
+      localStorage.setItem('matrix_users', JSON.stringify(arr));
+      loadRecent();
+      alert('Welcome to The MATRIX — demo account created (local only)');
+      registerForm.reset();
+    });
+
+    document.getElementById('saveDemo').addEventListener('click', ()=>{
+      const demo = {name:'Arnold Baraka', email:'arnold@matrix.example', phone:'+254700000001', country:'kenya', ts:Date.now()};
+      const arr = JSON.parse(localStorage.getItem('matrix_users')||'[]'); arr.push(demo); localStorage.setItem('matrix_users', JSON.stringify(arr)); loadRecent(); alert('Demo user saved locally');
+    });
+
+    loadRecent();
+
+    // ----- small UI handlers -----
+    document.getElementById('openRegister').addEventListener('click', ()=>{location.hash='#register';});
+    document.getElementById('demoLoan').addEventListener('click', ()=>{document.getElementById('loanAmount').value=250000; updateLoan();});
+
+    // Mobile menu (very small demo)
+    document.getElementById('mobileOpen').addEventListener('click', ()=>{alert('Open the navigation on mobile — this demo is static.');});
+
+  </script>
+</body>
+</html>
